@@ -1,0 +1,22 @@
+# 依赖与构建缓存
+node_modules/
+.npm/
+
+# Amplify Gen 2 生成物：amplify_outputs.json 由 sandbox / pipeline-deploy
+# 按环境生成，不入库；部署时由 amplify.yml 一并发布到 Hosting。
+.amplify/
+amplify_outputs.json
+cdk.out/
+
+# 本地环境与密钥（模型 API Key 只应经前端加密存云端，不要落本地文件）
+.env
+.env.*
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/

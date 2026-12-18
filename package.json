@@ -1,0 +1,21 @@
+{
+  "name": "novel-amplify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "小说仿写工作台：Amplify Gen 2 后端（Cognito + HTTP API + Python Lambda + DynamoDB/S3/KMS）与静态前端",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sandbox": "ampx sandbox",
+    "deploy": "ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID"
+  },
+  "devDependencies": {
+    "@aws-amplify/backend": "^1.14.0",
+    "@aws-amplify/backend-cli": "^1.8.0",
+    "aws-cdk-lib": "^2.189.0",
+    "constructs": "^10.4.2",
+    "typescript": "^5.9.0"
+  }
+}

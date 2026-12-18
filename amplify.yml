@@ -1,0 +1,30 @@
+# Amplify Hosting 构建配置（Gen 2）
+# backend 阶段部署 CDK 后端并在仓库根目录生成 amplify_outputs.json；
+# frontend 阶段只发布静态页 + 该 outputs 文件，前端运行时 fetch 它
+# 拿到 Cognito / API 地址，因此两者必须一起进 artifacts。
+version: 1
+backend:
+  phases:
+    build:
+      commands:
+        # 仓库暂未提交 package-lock.json，用 npm install 而非 npm ci；
+        # 提交 lockfile 后可改回 npm ci --cache .npm --prefer-offline
+        # 以获得可复现构建。
+        - npm install --cache .npm --prefer-offline
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+frontend:
+  phases:
+    build:
+      commands:
+        # 无构建的单页：把 public/index.html 复制到根目录，
+        # 与 pipeline-deploy 生成的 amplify_outputs.json 并列发布。
+        - cp public/index.html index.html
+        - ls -l index.html amplify_outputs.json
+  artifacts:
+    baseDirectory: .
+    files:
+      - index.html
+      - amplify_outputs.json
+cache:
+  paths:
+    - .npm/**/*
