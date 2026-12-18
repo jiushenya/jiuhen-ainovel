@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小说仿写</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; background:#fff; color:#222; font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:16px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid #ddd; }
+  h1 { font-size:20px; margin:0; font-weight:600; }
+  h2 { font-size:15px; margin:0 0 10px; font-weight:600; }
+  #cloud-state { color:#666; font-size:13px; white-space:nowrap; }
+  #cloud-state[data-state="online"] { color:#16794c; }
+  #cloud-state[data-state="offline"] { color:#b3261e; }
+  .grid { display:grid; grid-template-columns:400px 1fr; gap:16px; margin-top:16px; align-items:start; }
+  @media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+  .panel { border:1px solid #ddd; border-radius:6px; padding:14px; }
+  fieldset { border:0; margin:0 0 14px; padding:0; }
+  legend { font-weight:600; margin-bottom:8px; padding:0; }
+  label.field, .field-title { display:block; margin:10px 0 4px; color:#444; }
+  input[type=text], input[type=number], input[type=email], input[type=password], input[type=file], textarea, select { width:100%; padding:7px 8px; border:1px solid #ccc; border-radius:4px; font:inherit; background:#fff; }
+  textarea { resize:vertical; }
+  .hint { color:#777; font-size:12px; margin:4px 0 0; }
+  .tabs { display:flex; gap:6px; margin-bottom:10px; }
+  .source-tab { flex:1; padding:6px; border:1px solid #ccc; background:#f7f7f7; border-radius:4px; cursor:pointer; font:inherit; }
+  .source-tab.is-active { background:#1a56db; border-color:#1a56db; color:#fff; }
+  .choices label, .sim-options label { display:block; padding:6px 8px; border:1px solid #ddd; border-radius:4px; margin-bottom:6px; cursor:pointer; }
+  .choices small, .sim-options small { display:block; color:#777; margin-left:22px; }
+  .chip-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .req-chip { border:1px solid #ccc; background:#fff; border-radius:20px; padding:2px 10px; cursor:pointer; font:inherit; font-size:12px; }
+  .row { display:flex; gap:12px; align-items:end; flex-wrap:wrap; margin-top:10px; }
+  .row label { flex:1; min-width:130px; }
+  .check-line { display:flex; gap:6px; align-items:center; margin-top:10px; cursor:pointer; }
+  details { border-top:1px solid #eee; padding-top:10px; margin-top:12px; }
+  summary { cursor:pointer; color:#444; }
+  summary span { color:#999; font-size:12px; }
+  .advanced-body { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  .advanced-body .wide { grid-column:1/-1; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .btn { display:inline-block; padding:7px 14px; border:1px solid #ccc; border-radius:4px; background:#fff; color:#222; cursor:pointer; font:inherit; text-decoration:none; }
+  .btn-primary { background:#1a56db; border-color:#1a56db; color:#fff; }
+  .btn-primary:disabled { background:#9db8ee; border-color:#9db8ee; cursor:default; }
+  .btn-danger { color:#b3261e; border-color:#e0b4b1; }
+  .privacy { color:#999; font-size:12px; margin:10px 0 0; }
+  #connect-banner { border:1px solid #e6c87a; background:#fdf6e0; border-radius:4px; padding:10px 12px; margin-top:16px; }
+  #connect-banner code { background:#fff; padding:1px 4px; border:1px solid #eee; }
+  .run-head { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .run-head h2 { margin:0; }
+  #run-status { color:#666; font-size:13px; }
+  #run-status[data-state="done"] { color:#16794c; }
+  #run-status[data-state="error"] { color:#b3261e; }
+  .run-progress { height:4px; background:#eee; border-radius:2px; margin:10px 0; overflow:hidden; }
+  #run-progress-fill { display:block; height:100%; width:0; background:#1a56db; transition:width .3s; }
+  .run-steps { list-style:none; margin:0 0 10px; padding:0; }
+  .run-step { display:flex; gap:8px; padding:4px 0; color:#999; }
+  .run-step[data-status="active"] { color:#222; }
+  .run-step[data-status="done"] { color:#16794c; }
+  .run-step[data-status="error"] { color:#b3261e; }
+  .run-step small { display:block; color:#999; }
+  .run-step-mark { width:18px; text-align:center; flex:none; }
+  #run-log { white-space:pre-wrap; color:#777; font-size:12px; border-top:1px solid #eee; padding-top:8px; max-height:120px; overflow:auto; }
+  #run-summary { margin:10px 0; }
+  .run-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .run-tab { border:1px solid #ccc; background:#f7f7f7; border-radius:4px; padding:4px 10px; cursor:pointer; font:inherit; }
+  .run-tab.is-active { background:#1a56db; border-color:#1a56db; color:#fff; }
+  pre.content { white-space:pre-wrap; word-break:break-word; border:1px solid #eee; border-radius:4px; padding:12px; max-height:520px; overflow:auto; font:inherit; margin:0; }
+  .run-files-body { color:#666; font-size:13px; margin-top:6px; }
+  .projects { margin-top:16px; }
+  .projects-head { display:flex; justify-content:space-between; align-items:center; }
+  .projects-grid { display:grid; grid-template-columns:300px 1fr; gap:16px; margin-top:10px; align-items:start; }
+  @media (max-width:860px){ .projects-grid{grid-template-columns:1fr;} }
+  .project-item { display:flex; justify-content:space-between; gap:8px; border:1px solid #ddd; border-radius:4px; padding:8px 10px; margin-bottom:8px; }
+  .project-item.is-active { border-color:#1a56db; }
+  .project-item-main { border:0; background:none; text-align:left; cursor:pointer; font:inherit; padding:0; min-width:0; }
+  .project-item-main strong, .project-item-main span, .project-item-main small { display:block; }
+  .project-item-main span, .project-item-main small { color:#777; font-size:12px; }
+  .project-item-actions { display:flex; flex-direction:column; gap:4px; flex:none; }
+  .project-mini-link, .project-mini-delete { font-size:12px; color:#1a56db; background:none; border:0; cursor:pointer; text-decoration:none; padding:0; font-family:inherit; }
+  .project-mini-delete { color:#b3261e; }
+  .viewer-head { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .viewer-head h3 { margin:0; font-size:15px; }
+  .viewer-meta { color:#777; font-size:12px; margin:2px 0 0; word-break:break-all; }
+  .viewer-actions { display:flex; gap:8px; align-items:start; }
+  .file-row { display:flex; gap:8px; align-items:center; margin:10px 0; }
+  .file-row select { flex:1; }
+  .file-note { color:#999; font-size:12px; }
+  .copy-chip { border:1px solid #ccc; background:#fff; border-radius:4px; padding:5px 10px; cursor:pointer; font:inherit; text-decoration:none; color:#222; }
+  .copy-chip:disabled { color:#aaa; cursor:default; }
+  #project-delete { color:#b3261e; }
+  [hidden] { display:none !important; }
+  .auth-panel { margin-top:16px; }
+  .auth-row { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin-bottom:8px; }
+  .auth-row label { flex:1; min-width:180px; color:#444; }
+  .auth-row label input { margin-top:4px; }
+  #auth-user-row { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .key-row { display:flex; gap:6px; }
+  .key-row input { flex:1; min-width:0; }
+  .btn:disabled { color:#aaa; cursor:default; }
+  #test-result { font-size:13px; color:#666; }
+  #test-result[data-state="ok"] { color:#16794c; }
+  #test-result[data-state="error"] { color:#b3261e; }
+  #toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#222; color:#fff; padding:8px 16px; border-radius:4px; opacity:0; pointer-events:none; transition:opacity .2s; max-width:90vw; }
+  #toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>小说仿写</h1>
+    <div id="cloud-state" data-state="checking"><span id="cloud-state-text">正在检查云端状态…</span></div>
+  </header>
+
+  <section class="panel auth-panel" aria-label="账号">
+    <p class="hint" id="auth-dev-hint" hidden></p>
+    <form id="auth-form" autocomplete="on" novalidate>
+      <div class="auth-row">
+        <label>邮箱<input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+        <label>密码<input id="auth-password" type="password" autocomplete="current-password"></label>
+        <button class="btn btn-primary" type="submit" id="auth-login">登录</button>
+        <button class="btn" type="button" id="auth-signup">注册</button>
+      </div>
+      <div class="auth-row" id="auth-code-row" hidden>
+        <label>邮箱验证码<input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="注册后邮箱收到的验证码"></label>
+        <button class="btn" type="button" id="auth-confirm">确认验证码</button>
+        <button class="btn" type="button" id="auth-resend">重新发送验证码</button>
+      </div>
+      <p class="hint">未登录时不能生成。首次使用先注册，再输入邮箱收到的验证码完成确认，然后登录。</p>
+    </form>
+    <div id="auth-user-row" hidden>
+      <span>当前用户：<strong id="auth-current-user"></strong></span>
+      <button class="btn" type="button" id="auth-logout">退出登录</button>
+    </div>
+  </section>
+
+  <div id="connect-banner" hidden>
+    <strong id="connect-banner-title"></strong> <span id="connect-banner-text"></span>
+  </div>
+
+  <div class="grid">
+    <form id="prompt-form" class="panel" autocomplete="off" novalidate>
+      <fieldset>
+        <legend>参考来源</legend>
+        <div class="tabs" role="tablist" aria-label="选择参考小说来源">
+          <button type="button" class="source-tab is-active" data-source="url" role="tab" aria-selected="true">网址</button>
+          <button type="button" class="source-tab" data-source="upload" role="tab" aria-selected="false">文件上传</button>
+          <button type="button" class="source-tab" data-source="text" role="tab" aria-selected="false">粘贴文本</button>
+        </div>
+        <div data-source-pane="url">
+          <label class="field" for="source-url">小说章节 URL（可多条，每行一条）</label>
+          <textarea id="source-url" rows="3" placeholder="https://example.com/book/chapter-1&#10;https://example.com/book/chapter-2" spellcheck="false"></textarea>
+          <p class="hint" id="url-count-hint"></p>
+        </div>
+        <div data-source-pane="upload" hidden>
+          <label class="field" for="source-upload">参考小说文件（.txt / .md，≤20MB）</label>
+          <input id="source-upload" type="file" accept=".txt,.md,text/plain,text/markdown">
+          <p class="hint" id="upload-hint">生成时先上传到云端，再开始拆书仿写。文本稿需章标题独占一行。</p>
+        </div>
+        <div data-source-pane="text" hidden>
+          <label class="field" for="source-text">参考小说全文</label>
+          <textarea id="source-text" rows="8" placeholder="把参考小说全文粘贴到这里，章标题独占一行。" spellcheck="false"></textarea>
+          <p class="hint" id="text-count-hint"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>结果目标</legend>
+        <div class="choices">
+          <label><input type="radio" name="goal" value="fingerprint"> 只提取指纹
+            <small>拆章 → 逐章地图 → 语言风格＋核心骨架＋核心机制，先停下来。</small></label>
+          <label><input type="radio" name="goal" value="write" checked> 仿写新作
+            <small>先确认参考指纹，再给新作总纲，最后逐章写。</small></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="write-only">
+        <legend>新作要求</legend>
+        <label class="field" for="requirements">保留什么 · 改什么（可选）</label>
+        <textarea id="requirements" rows="4" placeholder="例：保留双线结构和章末钩子；背景改成民国上海，主角换成女记者，结局 HE。"></textarea>
+        <div class="chip-row">
+          <button type="button" class="req-chip" data-add="保留它的双线结构和章末钩子。">＋ 双线结构</button>
+          <button type="button" class="req-chip" data-add="文风保留冷峻、克制的短句节奏。">＋ 冷峻短句</button>
+          <button type="button" class="req-chip" data-add="把背景改成民国时期的上海。">＋ 民国背景</button>
+          <button type="button" class="req-chip" data-add="主角改成女性记者。">＋ 女主是记者</button>
+          <button type="button" class="req-chip" data-add="结局要圆满。">＋ 要 HE</button>
+        </div>
+        <span class="field-title">相似度</span>
+        <div class="sim-options" role="radiogroup" aria-label="相似度">
+          <label><input type="radio" name="similarity" value="high"> 高相似<small>换名字与表皮，保留骨架和转折位置</small></label>
+          <label><input type="radio" name="similarity" value="medium" checked> 中相似<small>保留核心骨架、核心机制与语言风格，换人物与设定</small></label>
+          <label><input type="radio" name="similarity" value="low"> 低相似<small>只留情绪质地与文风，剧情全新</small></label>
+        </div>
+        <label class="field" for="length">篇幅</label>
+        <input id="length" type="text" placeholder="例：约 20 章，每章 3000 字（将一键生成全部 20 章）" spellcheck="false">
+        <p class="hint">写明总章数后，点击生成将一键写完全部章节，不用再逐章点续写。</p>
+        <label class="check-line"><input type="checkbox" id="auto-confirm" checked> 自动确认参考指纹与新作总纲</label>
+        <p class="hint">取消后会在指纹和总纲生成后各停一次，等你确认再继续。</p>
+      </fieldset>
+
+      <details id="advanced-box">
+        <summary>URL 进阶选项 <span>仅网址抓取时使用</span></summary>
+        <div class="advanced-body">
+          <label class="field">抓取模式
+            <select id="adv-mode">
+              <option value="auto">自动判断</option>
+              <option value="single">single · 整本在一页</option>
+              <option value="toc">toc · 目录页逐章抓取</option>
+            </select></label>
+          <label class="field">只取前几章
+            <input id="adv-limit" type="number" min="1" placeholder="全部" inputmode="numeric"></label>
+          <label class="field wide">正文 XPath
+            <input id="adv-xpath" type="text" placeholder="//*[@id=&quot;content&quot;]" spellcheck="false"></label>
+          <label class="field">Cookie
+            <input id="adv-cookie" type="text" placeholder="name=value; ..." spellcheck="false"></label>
+          <label class="field">文本编码
+            <input id="adv-encoding" type="text" placeholder="gb18030 / utf-8"></label>
+          <label class="field wide">章节链接匹配正则
+            <input id="adv-link-pattern" type="text" placeholder="第[0-9一二三四五六七八九十百]+章" spellcheck="false"></label>
+        </div>
+      </details>
+
+      <details id="settings-box">
+        <summary>模型与全局 Prompt 设置 <span>API Key 只存本浏览器</span></summary>
+        <label class="field">服务商
+          <select id="set-provider">
+            <option value="deepseek">DeepSeek（deepseek-chat）</option>
+            <option value="openai">OpenAI（gpt-4o-mini）</option>
+            <option value="moonshot">Moonshot（moonshot-v1-8k）</option>
+            <option value="qwen">通义千问（qwen-plus）</option>
+            <option value="custom">自定义</option>
+          </select></label>
+        <label class="field">Base URL
+          <input id="set-base-url" type="text" value="https://api.deepseek.com/v1" placeholder="https://api.deepseek.com/v1" spellcheck="false"></label>
+        <label class="field">模型名
+          <input id="set-model" type="text" value="deepseek-chat" placeholder="deepseek-chat" spellcheck="false"></label>
+        <span class="field-title">API Key</span>
+        <div class="key-row">
+          <input id="set-api-key" type="password" autocomplete="off" placeholder="sk-..." spellcheck="false">
+          <button class="btn" type="button" id="toggle-api-key">显示</button>
+          <button class="btn" type="button" id="clear-api-key">清除</button>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="test-connection">测试连接</button>
+          <span id="test-result" role="status"></span>
+        </div>
+        <label class="field">全局 Prompt
+          <textarea id="set-global-prompt" rows="4" placeholder="每次生成都会附加的全局要求，如文风、禁忌、输出格式等（可选）。"></textarea></label>
+        <p class="hint">设置保存在本浏览器。API Key 随任务发送给云端后端，后端加密临时保存，任务结束删除。</p>
+      </details>
+
+      <div class="actions">
+        <button class="btn btn-primary" type="submit" id="generate-now">一键生成全部章节</button>
+        <button class="btn" type="button" id="fill-example">填入示例</button>
+        <button class="btn" type="button" id="reset-form">清空表单</button>
+        <button class="btn btn-danger" type="button" id="clear-all-projects">清除已生成项目</button>
+      </div>
+      <p class="hint" id="generate-hint">开始后可关闭网页，云端后台会继续写完全部章节（勾选自动确认时）。</p>
+      <p class="privacy">API Key 只存本浏览器、随任务发送、后端加密临时保存、任务结束删除。参考来源与填写内容点击生成后发送到云端处理。</p>
+    </form>
+
+    <div>
+      <section class="panel" id="run-panel" hidden aria-live="polite">
+        <div class="run-head">
+          <h2 id="run-title">准备生成…</h2>
+          <div id="run-status" data-state="running"><span id="run-status-text">准备中</span></div>
+        </div>
+        <div class="run-progress"><span id="run-progress-fill"></span></div>
+        <ol class="run-steps" id="run-steps"></ol>
+        <div id="run-log" aria-live="polite"></div>
+        <p id="run-summary"></p>
+        <div class="run-tabs" id="run-tabs" hidden></div>
+        <pre class="content" id="run-content" hidden tabindex="0"></pre>
+        <div class="actions" id="run-actions"></div>
+        <details id="run-files" hidden>
+          <summary>生成的文件</summary>
+          <div class="run-files-body" id="run-files-body"></div>
+        </details>
+      </section>
+
+      <section class="panel" id="run-placeholder">
+        <h2>生成进度</h2>
+        <p class="hint">登录并填写模型设置后点击生成，进度会显示在这里。开始后可关闭网页，云端会继续写完全部章节。</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel projects" id="projects-browser" hidden>
+    <div class="projects-head">
+      <h2 style="margin:0">已生成项目</h2>
+      <button class="copy-chip" type="button" id="refresh-projects">刷新</button>
+    </div>
+    <p id="projects-browser-empty" hidden>还没有已生成的项目。</p>
+    <div class="projects-grid" id="projects-browser-grid" hidden>
+      <div id="project-list" role="listbox" aria-label="已生成项目"></div>
+      <div>
+        <div class="viewer-head">
+          <div>
+            <h3 id="project-viewer-title">选择一个项目</h3>
+            <p class="viewer-meta" id="project-viewer-meta"></p>
+          </div>
+          <div class="viewer-actions">
+            <button class="copy-chip" type="button" id="project-download-all" hidden>下载全本 TXT</button>
+            <button class="copy-chip" type="button" id="project-copy-name" disabled>复制项目名</button>
+            <button class="copy-chip" type="button" id="project-delete" disabled>删除此项目</button>
+          </div>
+        </div>
+        <div class="file-row">
+          <label for="project-file-select">查看文件</label>
+          <select id="project-file-select" aria-label="选择要查看的文件"></select>
+        </div>
+        <pre class="content" id="project-content" tabindex="0">选择一个项目后在这里阅读。</pre>
+        <p class="file-note" id="project-file-note"></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+
+(() => {
+  'use strict';
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const STORAGE_KEY = 'novel-helper-workbench-v1';
+  const JOB_STORAGE_KEY = 'novel-helper-active-job-v1';
+  const TARGET_STORAGE_KEY = 'novel-helper-target-chapters-v1';
+  const PROJECT_STORAGE_KEY = 'novel-helper-selected-project-v1';
+  const SETTINGS_KEY = 'novel-helper-cloud-settings-v1';
+  const TOKEN_KEY = 'novel-helper-id-token-v1';
+  const EMAIL_KEY = 'novel-helper-user-email-v1';
+  const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+  const PROVIDER_PRESETS = {
+    deepseek: { base_url: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+    openai: { base_url: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
+    moonshot: { base_url: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k' },
+    qwen: { base_url: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' }
+  };
+  // 运行时配置：同目录 amplify_outputs.json（Gen2 outputs）；无 outputs 时为开发模式，可用 ?api= 覆盖且无登录
+  const queryApi = (new URLSearchParams(location.search).get('api') || '').replace(/\/+$/, '');
+  let runtimeConfig = { apiUrl: '', region: '', userPoolId: '', clientId: '', devMode: false, configError: '' };
+  let apiBase = queryApi;
+  let idToken = '';
+  let currentUserEmail = '';
+  let healthError = '';
+  const FIELD_IDS = [
+    'source-url', 'source-text', 'requirements', 'length',
+    'adv-mode', 'adv-limit', 'adv-xpath', 'adv-cookie', 'adv-encoding',
+    'adv-link-pattern'
+  ];
+
+  const form = $('#prompt-form');
+  const advancedBox = $('#advanced-box');
+  const toastEl = $('#toast');
+  const serverStateEl = $('#cloud-state');
+  const serverStateText = $('#cloud-state-text');
+  const connectBanner = $('#connect-banner');
+  const settingsBox = $('#settings-box');
+  const generateBtn = $('#generate-now');
+  const autoConfirmEl = $('#auto-confirm');
+  let sourceType = 'url';
+  let toastTimer = 0;
+  let cloudOnline = false;
+  let activeJobId = '';
+  let currentJob = null;
+  let currentDocKey = '';
+  let lastDocCount = 0;
+  let pollTimer = 0;
+  let targetChapters = 0;
+  let targetJobId = '';
+  let autoContinuePending = false;
+  let autoContinueStopped = false;
+  let lastAutoContinueKey = '';
+  let projects = [];
+  let selectedProjectName = '';
+  try { selectedProjectName = localStorage.getItem(PROJECT_STORAGE_KEY) || ''; } catch (error) { /* ignore */ }
+  let currentProjectDetail = null;
+  let projectsLoadSeq = 0;
+  let projectViewSeq = 0;
+  let projectFileSeq = 0;
+
+  const trimValue = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : '';
+  };
+  const checkedValue = (name) => {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  };
+
+  // 与后端 parse_target_chapters 一致：第一个「数字+章」，1-300；「每章3000字」不误解析
+  function parseTargetChapters(text) {
+    const match = String(text || '').match(/([0-9]+)\s*章/);
+    if (!match) return null;
+    const n = parseInt(match[1], 10);
+    return (n >= 1 && n <= 300) ? n : null;
+  }
+
+  function setTargetChapters(jobId, target) {
+    targetJobId = jobId || '';
+    targetChapters = target || 0;
+    autoContinueStopped = false;
+    lastAutoContinueKey = '';
+    try {
+      if (targetJobId && targetChapters > 0) {
+        localStorage.setItem(TARGET_STORAGE_KEY, JSON.stringify({ jobId: targetJobId, target: targetChapters }));
+      } else {
+        localStorage.removeItem(TARGET_STORAGE_KEY);
+      }
+    } catch (error) { /* ignore */ }
+  }
+
+  function restoreTargetChapters() {
+    try {
+      const raw = localStorage.getItem(TARGET_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved && saved.jobId && Number(saved.target) > 0) {
+        targetJobId = String(saved.jobId);
+        targetChapters = Number(saved.target);
+      }
+    } catch (error) { /* ignore broken saved state */ }
+  }
+
+  function targetForJob(job) {
+    return (job && job.goal === 'write' && targetJobId === job.id && targetChapters > 0)
+      ? targetChapters : 0;
+  }
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function setSource(type) {
+    if (!['url', 'upload', 'text'].includes(type)) type = 'url';
+    sourceType = type;
+    $$('.source-tab').forEach((tab) => {
+      const active = tab.dataset.source === type;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    $$('[data-source-pane]').forEach((pane) => {
+      pane.hidden = pane.dataset.sourcePane !== type;
+    });
+    advancedBox.hidden = type !== 'url';
+  }
+
+  function updateWriteVisibility() {
+    const goal = checkedValue('goal');
+    $$('.write-only').forEach((el) => { el.hidden = goal !== 'write'; });
+    if (typeof updateGenerateButton === 'function') updateGenerateButton();
+  }
+
+  function selectedUploadFile() {
+    const input = $('#source-upload');
+    return (input && input.files && input.files[0]) || null;
+  }
+
+  function sourceRecord() {
+    if (sourceType === 'url') {
+      return { label: '参考小说 URL', value: trimValue('source-url') };
+    }
+    if (sourceType === 'upload') {
+      const file = selectedUploadFile();
+      return { label: '参考小说文件', value: file ? file.name : '' };
+    }
+    return { label: '参考小说文本', value: trimValue('source-text') };
+  }
+
+  function uploadFileError(file) {
+    if (!file) return '请先选择要上传的参考小说文件（.txt / .md）';
+    if (!/\.(txt|md)$/i.test(file.name)) return '只支持 .txt / .md 文件';
+    if (file.size > MAX_UPLOAD_BYTES) return '文件超过 20MB，请拆分或改用粘贴文本';
+    if (!file.size) return '文件是空的';
+    return '';
+  }
+
+  function inputUrls() {
+    const raw = trimValue('source-url');
+    if (!raw) return [];
+    const matches = raw.match(/https?:\/\/[^\s<>"'”’]+/gi) || [];
+    const urls = [];
+    for (const match of matches) {
+      const url = match.replace(/[,.;!?，。；、）)】\]]+$/, '');
+      if (url && !urls.includes(url)) urls.push(url);
+    }
+    if (urls.length) return urls;
+    return raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  }
+
+  function updatePreview() {
+    updateWriteVisibility();
+    const urlHint = $('#url-count-hint');
+    if (urlHint) {
+      const count = sourceType === 'url' ? inputUrls().length : 0;
+      urlHint.textContent = count > 1
+        ? `已识别 ${count} 条 URL，将按从上到下的顺序逐条抓取（默认每条一页）并合并为一本参考小说。`
+        : '每行一条章节 URL，按从上到下的顺序合并；多条时每条按一页抓取（目录页可把抓取模式设为 toc），单条 URL 会自动识别整本页／目录页。';
+    }
+    const textHint = $('#text-count-hint');
+    if (textHint) {
+      const length = ($('#source-text') || {}).value ? $('#source-text').value.length : 0;
+      textHint.textContent = length ? `已粘贴 ${length.toLocaleString('zh-CN')} 字。` : '';
+    }
+  }
+
+  function collectState() {
+    const state = { sourceType, fields: {}, goal: checkedValue('goal'), similarity: checkedValue('similarity'), autoConfirm: autoConfirmEl ? autoConfirmEl.checked : true };
+    FIELD_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === 'source-text' && el.value.length > 200000) return; // 全文太长不存浏览器
+      state.fields[id] = el.value;
+    });
+    return state;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch (error) { /* privacy mode */ }
+  }
+
+  function restoreState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const state = JSON.parse(raw);
+      if (!state) return;
+      Object.entries(state.fields || {}).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value;
+      });
+      if (state.sourceType) setSource(state.sourceType);
+      const goalEl = document.querySelector(`input[name="goal"][value="${state.goal}"]`);
+      if (goalEl) goalEl.checked = true;
+      const simEl = document.querySelector(`input[name="similarity"][value="${state.similarity}"]`);
+      if (simEl) simEl.checked = true;
+      if (typeof state.autoConfirm === 'boolean' && autoConfirmEl) autoConfirmEl.checked = state.autoConfirm;
+    } catch (error) { /* ignore broken saved state */ }
+  }
+
+  async function copyText(text, successMessage = '已复制到剪贴板') {
+    if (!text || !text.trim()) { toast('还没有可复制的内容'); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        throw new Error('clipboard unavailable');
+      }
+    } catch (error) {
+      const helper = document.createElement('textarea');
+      helper.value = text;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.top = '-1000px';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      helper.remove();
+      if (!ok) { toast('浏览器不允许复制，请手动选中文本'); return; }
+    }
+    toast(successMessage);
+  }
+
+  // ---- 云端配置 / 登录 / 模型设置 / API -------------------------------
+  function setCloudState(state, text) {
+    if (!cloudStateEl) return;
+    cloudStateEl.dataset.state = state;
+    if (cloudStateText) cloudStateText.textContent = text;
+  }
+
+  async function loadRuntimeConfig() {
+    try {
+      const response = await fetch('amplify_outputs.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error('no outputs');
+      const outputs = await response.json();
+      const custom = outputs.custom || {};
+      const auth = outputs.auth || {};
+      const userPoolId = auth.user_pool_id || custom.user_pool_id || '';
+      runtimeConfig = {
+        apiUrl: String(custom.apiUrl || custom.api_url || '').replace(/\/+$/, ''),
+        region: custom.region || auth.aws_region || auth.region
+          || (userPoolId.includes('_') ? userPoolId.split('_')[0] : ''),
+        userPoolId,
+        clientId: auth.user_pool_client_id || custom.user_pool_client_id || '',
+        devMode: false,
+        configError: ''
+      };
+      apiBase = queryApi || runtimeConfig.apiUrl;
+      if (!apiBase || !runtimeConfig.region || !runtimeConfig.clientId) {
+        runtimeConfig.configError = 'amplify_outputs.json 缺少 apiUrl / region / user_pool_client_id，云端配置不完整。';
+      }
+    } catch (error) {
+      // 本地预览：无 outputs 时开发模式，?api= 覆盖后端地址且无登录
+      runtimeConfig = { apiUrl: '', region: '', userPoolId: '', clientId: '', devMode: true, configError: '' };
+      apiBase = queryApi;
+    }
+  }
+
+  function decodeJwtPayload(token) {
+    try {
+      const part = String(token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(atob(part).split('').map(
+        (c) => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join(''));
+      return JSON.parse(json);
+    } catch (error) { return null; }
+  }
+
+  function hasValidToken() {
+    if (!idToken) return false;
+    const payload = decodeJwtPayload(idToken);
+    return Boolean(payload && Number(payload.exp) * 1000 > Date.now() + 30000);
+  }
+
+  function canUseApi() {
+    return runtimeConfig.devMode || hasValidToken();
+  }
+
+  function clearSession() {
+    idToken = '';
+    currentUserEmail = '';
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(EMAIL_KEY);
+    } catch (error) { /* ignore */ }
+  }
+
+  function restoreSession() {
+    try {
+      idToken = sessionStorage.getItem(TOKEN_KEY) || '';
+      currentUserEmail = sessionStorage.getItem(EMAIL_KEY) || '';
+    } catch (error) { idToken = ''; currentUserEmail = ''; }
+    if (idToken && !hasValidToken()) {
+      clearSession();
+      toast('登录已过期，请重新登录');
+    } else if (idToken && !currentUserEmail) {
+      const payload = decodeJwtPayload(idToken);
+      currentUserEmail = (payload && (payload.email || payload['cognito:username'])) || '';
+    }
+  }
+
+  function handleSessionExpired() {
+    clearSession();
+    stopPolling();
+    updateAuthUI();
+    refreshCloudState();
+  }
+
+  function updateAuthUI() {
+    const devHint = $('#auth-dev-hint');
+    const authForm = $('#auth-form');
+    const userRow = $('#auth-user-row');
+    if (runtimeConfig.devMode) {
+      devHint.hidden = false;
+      devHint.textContent = '开发模式：未找到 amplify_outputs.json，无需登录'
+        + (apiBase ? `，后端地址 ${apiBase}。` : '，可用 ?api=https://后端地址 指定后端。');
+      authForm.hidden = true;
+      userRow.hidden = true;
+    } else if (hasValidToken()) {
+      devHint.hidden = true;
+      authForm.hidden = true;
+      userRow.hidden = false;
+      $('#auth-current-user').textContent = currentUserEmail || '已登录';
+    } else {
+      devHint.hidden = true;
+      authForm.hidden = false;
+      userRow.hidden = true;
+    }
+    updateGenerateButton();
+  }
+
+  function readSettings() {
+    return {
+      provider: ($('#set-provider') || {}).value || 'custom',
+      base_url: trimValue('set-base-url'),
+      model: trimValue('set-model'),
+      api_key: (($('#set-api-key') || {}).value || '').trim(),
+      global_prompt: ($('#set-global-prompt') || {}).value || ''
+    };
+  }
+
+  function applySettings(settings) {
+    const provider = PROVIDER_PRESETS[settings.provider] || settings.provider === 'custom'
+      ? settings.provider : 'deepseek';
+    const preset = PROVIDER_PRESETS[provider];
+    $('#set-provider').value = provider;
+    $('#set-base-url').value = settings.base_url || (preset ? preset.base_url : '');
+    $('#set-model').value = settings.model || (preset ? preset.model : '');
+    $('#set-api-key').value = settings.api_key || '';
+    $('#set-global-prompt').value = settings.global_prompt || '';
+  }
+
+  function loadSettings() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      if (saved && typeof saved === 'object') return saved;
+    } catch (error) { /* ignore broken saved settings */ }
+    return { provider: 'deepseek', base_url: PROVIDER_PRESETS.deepseek.base_url,
+             model: PROVIDER_PRESETS.deepseek.model, api_key: '', global_prompt: '' };
+  }
+
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(readSettings())); } catch (error) { /* ignore */ }
+  }
+
+  function modelConfigured() {
+    const settings = readSettings();
+    return Boolean(settings.base_url && settings.model && settings.api_key.trim());
+  }
+
+  function validateModelSettings() {
+    const settings = readSettings();
+    const missing = [];
+    if (!settings.base_url) missing.push(['Base URL', 'set-base-url']);
+    if (!settings.model) missing.push(['模型名', 'set-model']);
+    if (!settings.api_key.trim()) missing.push(['API Key', 'set-api-key']);
+    if (!missing.length) return true;
+    toast('请先填写模型设置：' + missing.map((item) => item[0]).join('、'));
+    if (settingsBox) settingsBox.open = true;
+    const input = document.getElementById(missing[0][1]);
+    if (input) input.focus();
+    return false;
+  }
+
+  function updateBanner() {
+    if (!connectBanner) return;
+    const title = $('#connect-banner-title');
+    const text = $('#connect-banner-text');
+    let banner = null;
+    if (runtimeConfig.configError) {
+      banner = ['云端配置不完整。', runtimeConfig.configError];
+    } else if (!runtimeConfig.devMode && !hasValidToken()) {
+      banner = ['请先登录。', '登录后才能生成、查看和下载云端项目；没有账号可先注册并确认邮箱验证码。'];
+    } else if (healthError) {
+      banner = ['云端服务连接失败。', healthError + ' 请稍后刷新重试。'];
+    } else if (!modelConfigured()) {
+      banner = ['未配置模型。', '请展开「模型与全局 Prompt 设置」，填写 Base URL、模型名和 API Key。'];
+    }
+    connectBanner.hidden = !banner;
+    if (banner) { title.textContent = banner[0]; text.textContent = banner[1]; }
+  }
+
+  function refreshCloudState() {
+    const settings = readSettings();
+    if (runtimeConfig.configError) {
+      setCloudState('offline', '云端配置不完整');
+    } else if (!runtimeConfig.devMode && !hasValidToken()) {
+      setCloudState('offline', '未登录');
+    } else if (healthError) {
+      setCloudState('offline', '云端服务连接失败');
+    } else if (!modelConfigured()) {
+      setCloudState('offline', (runtimeConfig.devMode ? '开发模式' : '已登录') + ' · 未配置模型');
+    } else {
+      setCloudState('online', (runtimeConfig.devMode ? '开发模式' : '已登录') + ' · ' + settings.model);
+    }
+    updateBanner();
+    updateGenerateButton();
+  }
+
+  async function cognitoCall(action, body) {
+    if (!runtimeConfig.region || !runtimeConfig.clientId) {
+      throw new Error('云端登录配置不完整（缺少 region / user_pool_client_id）');
+    }
+    let response;
+    try {
+      response = await fetch(`https://cognito-idp.${runtimeConfig.region}.amazonaws.com/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-amz-json-1.1',
+          'X-Amz-Target': 'AWSCognitoIdentityProviderService.' + action
+        },
+        body: JSON.stringify(body)
+      });
+    } catch (error) {
+      throw new Error('无法连接登录服务');
+    }
+    let data = null;
+    try { data = await response.json(); } catch (error) { data = null; }
+    if (!response.ok) {
+      const type = String((data && data.__type) || '').split('#').pop();
+      const messages = {
+        NotAuthorizedException: '邮箱或密码不正确',
+        UserNotFoundException: '该邮箱尚未注册',
+        UsernameExistsException: '该邮箱已注册，请直接登录',
+        UserNotConfirmedException: '账号未确认，请先输入邮箱验证码',
+        CodeMismatchException: '验证码不正确',
+        ExpiredCodeException: '验证码已过期，请重新发送',
+        InvalidPasswordException: '密码不符合要求（通常至少 8 位，含大小写字母和数字）',
+        InvalidParameterException: (data && data.message) || '输入有误，请检查邮箱和密码',
+        LimitExceededException: '操作太频繁，请稍后再试',
+        TooManyRequestsException: '操作太频繁，请稍后再试'
+      };
+      const error = new Error(messages[type] || (data && data.message) || `登录服务错误（HTTP ${response.status}）`);
+      error.cognitoType = type;
+      throw error;
+    }
+    return data;
+  }
+
+  function authInputs() {
+    return { email: trimValue('auth-email'), password: ($('#auth-password') || {}).value || '' };
+  }
+
+  async function login() {
+    const { email, password } = authInputs();
+    if (!email || !password) { toast('请填写邮箱和密码'); return; }
+    try {
+      const data = await cognitoCall('InitiateAuth', {
+        AuthFlow: 'USER_PASSWORD_AUTH',
+        ClientId: runtimeConfig.clientId,
+        AuthParameters: { USERNAME: email, PASSWORD: password }
+      });
+      if (data.ChallengeName) {
+        toast('账号需要额外验证（' + data.ChallengeName + '），请联系管理员处理');
+        return;
+      }
+      const token = data.AuthenticationResult && data.AuthenticationResult.IdToken;
+      if (!token) throw new Error('登录未返回令牌，请重试');
+      idToken = token;
+      const payload = decodeJwtPayload(token);
+      currentUserEmail = (payload && payload.email) || email;
+      try {
+        sessionStorage.setItem(TOKEN_KEY, idToken);
+        sessionStorage.setItem(EMAIL_KEY, currentUserEmail);
+      } catch (error) { /* ignore */ }
+      $('#auth-password').value = '';
+      $('#auth-code-row').hidden = true;
+      updateAuthUI();
+      toast('已登录：' + currentUserEmail);
+      await checkCloud();
+      if (cloudOnline) loadProjects();
+      restoreSavedJob();
+    } catch (error) {
+      if (error.cognitoType === 'UserNotConfirmedException') $('#auth-code-row').hidden = false;
+      toast('登录失败：' + error.message);
+    }
+  }
+
+  async function signUp() {
+    const { email, password } = authInputs();
+    if (!email || !password) { toast('请填写邮箱和密码'); return; }
+    try {
+      const data = await cognitoCall('SignUp', {
+        ClientId: runtimeConfig.clientId,
+        Username: email,
+        Password: password,
+        UserAttributes: [{ Name: 'email', Value: email }]
+      });
+      if (data.UserConfirmed) {
+        toast('注册成功，请直接登录');
+      } else {
+        $('#auth-code-row').hidden = false;
+        $('#auth-code').focus();
+        toast('注册成功，验证码已发送到邮箱，请输入验证码确认');
+      }
+    } catch (error) {
+      toast('注册失败：' + error.message);
+    }
+  }
+
+  async function confirmSignUp() {
+    const { email } = authInputs();
+    const code = trimValue('auth-code');
+    if (!email || !code) { toast('请填写邮箱和验证码'); return; }
+    try {
+      await cognitoCall('ConfirmSignUp', {
+        ClientId: runtimeConfig.clientId, Username: email, ConfirmationCode: code
+      });
+      $('#auth-code-row').hidden = true;
+      $('#auth-code').value = '';
+      toast('邮箱确认成功，请登录');
+    } catch (error) {
+      toast('确认失败：' + error.message);
+    }
+  }
+
+  async function resendCode() {
+    const { email } = authInputs();
+    if (!email) { toast('请先填写邮箱'); return; }
+    try {
+      await cognitoCall('ResendConfirmationCode', {
+        ClientId: runtimeConfig.clientId, Username: email
+      });
+      toast('验证码已重新发送');
+    } catch (error) {
+      toast('发送失败：' + error.message);
+    }
+  }
+
+  function logout() {
+    clearSession();
+    stopPolling();
+    cloudOnline = false;
+    healthError = '';
+    $('#projects-browser').hidden = true;
+    updateAuthUI();
+    refreshCloudState();
+    toast('已退出登录');
+  }
+
+  async function apiFetch(path, options = {}) {
+    if (!runtimeConfig.devMode && idToken && !hasValidToken()) {
+      handleSessionExpired();
+      throw new Error('登录已过期，请重新登录');
+    }
+    const init = { method: options.method || 'GET', headers: {} };
+    if (!runtimeConfig.devMode && idToken) init.headers.Authorization = 'Bearer ' + idToken;
+    if (options.body !== undefined) {
+      init.body = JSON.stringify(options.body);
+      init.headers['Content-Type'] = 'application/json';
+    }
+    let response;
+    try {
+      response = await fetch(apiBase + path, init);
+    } catch (error) {
+      throw new Error('无法连接云端服务');
+    }
+    let data = null;
+    try { data = await response.json(); } catch (error) { data = null; }
+    if (response.status === 401 && !runtimeConfig.devMode) {
+      handleSessionExpired();
+      throw new Error('登录已过期，请重新登录');
+    }
+    if (!response.ok) throw new Error((data && (data.error || data.message)) || `HTTP ${response.status}`);
+    return data;
+  }
+
+  async function downloadWithAuth(path, filename) {
+    try {
+      if (!runtimeConfig.devMode && idToken && !hasValidToken()) {
+        handleSessionExpired();
+        throw new Error('登录已过期，请重新登录');
+      }
+      const headers = {};
+      if (!runtimeConfig.devMode && idToken) headers.Authorization = 'Bearer ' + idToken;
+      const response = await fetch(apiBase + path, { headers });
+      if (response.status === 401 && !runtimeConfig.devMode) {
+        handleSessionExpired();
+        throw new Error('登录已过期，请重新登录');
+      }
+      if (!response.ok) {
+        let data = null;
+        try { data = await response.json(); } catch (error) { data = null; }
+        throw new Error((data && (data.error || data.message)) || `HTTP ${response.status}`);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      toast('下载失败：' + error.message);
+    }
+  }
+
+  let isCheckingCloud = false;
+  async function checkCloud() {
+    if (isCheckingCloud) return;
+    if (!canUseApi() || runtimeConfig.configError) {
+      cloudOnline = false;
+      refreshCloudState();
+      return;
+    }
+    isCheckingCloud = true;
+    try {
+      await apiFetch('/api/health');
+      cloudOnline = true;
+      healthError = '';
+    } catch (error) {
+      cloudOnline = false;
+      healthError = canUseApi() ? error.message : '';
+    } finally {
+      isCheckingCloud = false;
+      refreshCloudState();
+    }
+  }
+
+  async function testConnection() {
+    const result = $('#test-result');
+    if (!canUseApi()) { toast('请先登录'); return; }
+    if (!validateModelSettings()) return;
+    const settings = readSettings();
+    result.dataset.state = '';
+    result.textContent = '正在测试…';
+    try {
+      const data = await apiFetch('/api/test-connection', {
+        method: 'POST',
+        body: { model: { base_url: settings.base_url, model: settings.model, api_key: settings.api_key } }
+      });
+      const ok = !data || data.ok !== false;
+      result.dataset.state = ok ? 'ok' : 'error';
+      result.textContent = (data && (data.message || data.error))
+        || (ok ? `连接成功 · ${settings.model}` : '连接失败');
+    } catch (error) {
+      result.dataset.state = 'error';
+      result.textContent = '连接失败：' + error.message;
+    }
+  }
+
+  function collectPayload(uploadInfo = {}) {
+    const goal = checkedValue('goal');
+    const totalChapters = goal === 'write' ? (parseTargetChapters(trimValue('length')) || 1) : 1;
+    const settings = readSettings();
+    let source = '';
+    let sourceName = '';
+    let sourceText = '';
+    if (sourceType === 'url') {
+      source = inputUrls().join('\n');
+    } else if (sourceType === 'upload') {
+      source = uploadInfo.key || '';
+      sourceName = uploadInfo.name || sourceRecord().value;
+    } else {
+      source = '';
+      sourceText = ($('#source-text') || {}).value || '';
+    }
+    return {
+      source_type: sourceType,
+      source,
+      source_name: sourceName,
+      source_text: sourceText,
+      goal,
+      requirements: goal === 'write' ? trimValue('requirements') : '',
+      similarity: checkedValue('similarity'),
+      length: goal === 'write' ? trimValue('length') : '',
+      chapter_count: totalChapters,
+      auto_confirm: autoConfirmEl ? autoConfirmEl.checked : true,
+      model: {
+        provider: settings.provider,
+        base_url: settings.base_url,
+        model: settings.model,
+        api_key: settings.api_key
+      },
+      global_prompt: settings.global_prompt,
+      options: sourceType === 'url' ? {
+        mode: trimValue('adv-mode') || 'auto',
+        limit: trimValue('adv-limit'),
+        xpath: trimValue('adv-xpath'),
+        cookie: trimValue('adv-cookie'),
+        encoding: trimValue('adv-encoding'),
+        linkPattern: trimValue('adv-link-pattern')
+      } : {}
+    };
+  }
+
+  async function uploadSourceFile(file) {
+    const info = await apiFetch('/api/upload-url', { method: 'POST', body: { filename: file.name } });
+    if (!info || !info.upload_url || !info.key) throw new Error('未拿到上传地址，请重试');
+    let response;
+    try {
+      // 预签名 PUT 不带 Authorization；去掉 Content-Type 避免与签名不一致
+      response = await fetch(info.upload_url, { method: 'PUT', body: file.slice(0, file.size, '') });
+    } catch (error) {
+      throw new Error('参考文件上传失败（网络错误）');
+    }
+    if (!response.ok) throw new Error(`参考文件上传失败（HTTP ${response.status}）`);
+    return { key: info.key, name: file.name };
+  }
+
+  function updateGenerateButton() {
+    if (!generateBtn) return;
+    generateBtn.textContent = checkedValue('goal') === 'fingerprint' ? '提取指纹' : '一键生成全部章节';
+    const loggedOut = !runtimeConfig.devMode && !hasValidToken();
+    generateBtn.disabled = loggedOut || autoContinuePending
+      || Boolean(currentJob && ['queued', 'running', 'awaiting'].includes(currentJob.status));
+    generateBtn.title = loggedOut ? '请先登录' : '';
+    const hint = $('#generate-hint');
+    if (hint) {
+      hint.textContent = loggedOut
+        ? '未登录：登录后才能生成。'
+        : '开始后可关闭网页，云端后台会继续写完全部章节（勾选自动确认时）。';
+    }
+  }
+
+  function stopPolling() {
+    if (pollTimer) { window.clearTimeout(pollTimer); pollTimer = 0; }
+  }
+
+  function formatSize(bytes) {
+    const value = Math.max(0, Number(bytes) || 0);
+    if (value >= 1024 * 1024) return `${(value / 1024 / 1024).toFixed(1)} MB`;
+    if (value >= 1024) return `${Math.max(1, Math.round(value / 1024))} KB`;
+    return `${value} B`;
+  }
+
+  function formatProjectDate(ts) {
+    const date = new Date((Number(ts) || 0) * 1000);
+    if (!Number.isFinite(date.getTime()) || date.getFullYear() < 2000) return '';
+    return date.toLocaleString('zh-CN', {
+      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+    });
+  }
+
+  function naturalCompare(a, b) {
+    return String(a).localeCompare(String(b), 'zh-Hans-CN', { numeric: true, sensitivity: 'base' });
+  }
+
+  function projectFileGroup(path) {
+    if (path.startsWith('AI_Edit/content/')) return '新作正文';
+    if (['README.md', 'AI_Edit/总大纲.md', 'AI_Edit/大纲.md', 'AI_Edit/世界观.md',
+         'AI_Edit/style_fingerprint.md', 'AI_Edit/潜在想法.md'].includes(path)) return '大纲与设定';
+    if (path.startsWith('AI_Edit/reference/')) return '参考拆书';
+    return '其他文件';
+  }
+
+  function projectFileLabel(path) {
+    const name = path.split('/').pop() || path;
+    const fixed = {
+      'README.md': 'README · 项目说明',
+      'AI_Edit/总大纲.md': '总大纲（新作策划）',
+      'AI_Edit/大纲.md': '大纲（章节摘要）',
+      'AI_Edit/世界观.md': '世界观',
+      'AI_Edit/style_fingerprint.md': '写作文风指纹',
+      'AI_Edit/潜在想法.md': '潜在想法',
+      'AI_Edit/reference/fingerprint.md': '参考指纹',
+      'AI_Edit/reference/chapter_map.md': '逐章地图'
+    };
+    if (fixed[path]) return fixed[path];
+    if (/^AI_Edit\/content\/ch\d+\.txt$/i.test(path)) return '正文 · ' + name;
+    if (path.startsWith('AI_Edit/reference/chapters/')) return '参考章节 · ' + name;
+    if (path.startsWith('AI_Edit/reference/downloads/')) return '参考原文 · ' + name;
+    return path;
+  }
+
+  function defaultProjectFile(files) {
+    const content = files
+      .filter((file) => /^AI_Edit\/content\/ch\d+\.txt$/i.test(file.path))
+      .sort((a, b) => naturalCompare(a.path, b.path));
+    const firstChapter = content.find((file) => /ch1\.txt$/i.test(file.path)) || content[0];
+    if (firstChapter) return firstChapter.path;
+    return (files.find((file) => file.path === 'README.md') || files[0] || {}).path || '';
+  }
+
+  function fillProjectFiles(detail, preferredFile) {
+    const select = $('#project-file-select');
+    const files = (detail.files || []).slice();
+    const order = ['新作正文', '大纲与设定', '参考拆书', '其他文件'];
+    files.sort((a, b) => {
+      const groupDelta = order.indexOf(projectFileGroup(a.path)) - order.indexOf(projectFileGroup(b.path));
+      return groupDelta || naturalCompare(a.path, b.path);
+    });
+    select.replaceChildren();
+    if (!files.length) {
+      const option = document.createElement('option');
+      option.textContent = '没有可查看的文本文件';
+      select.append(option);
+      select.disabled = true;
+      return '';
+    }
+    select.disabled = false;
+    for (const group of order) {
+      const groupFiles = files.filter((file) => projectFileGroup(file.path) === group);
+      if (!groupFiles.length) continue;
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = group;
+      for (const file of groupFiles) {
+        const option = document.createElement('option');
+        option.value = file.path;
+        option.textContent = projectFileLabel(file.path);
+        optgroup.append(option);
+      }
+      select.append(optgroup);
+    }
+    const paths = files.map((file) => file.path);
+    const chosen = (preferredFile && paths.includes(preferredFile)) ? preferredFile : defaultProjectFile(files);
+    select.value = chosen;
+    return chosen;
+  }
+
+  function renderProjectList() {
+    const list = $('#project-list');
+    list.replaceChildren();
+    projects.forEach((project) => {
+      const active = project.name === selectedProjectName;
+      const card = document.createElement('div');
+      card.className = 'project-item' + (active ? ' is-active' : '');
+      card.dataset.project = project.name;
+      card.setAttribute('role', 'option');
+      card.setAttribute('aria-selected', active ? 'true' : 'false');
+      card.addEventListener('click', (event) => {
+        if (event.target.closest('.project-item-actions')) return;
+        selectProject(project.name);
+      });
+      const main = document.createElement('button');
+      main.type = 'button';
+      main.className = 'project-item-main';
+      const title = document.createElement('strong');
+      title.textContent = project.title || project.name;
+      const meta = document.createElement('span');
+      meta.textContent = `${project.chapter_count || 0} 章 · ${formatSize(project.size_bytes)} · ${formatProjectDate(project.modified_ts)}`;
+      main.append(title, meta);
+      if (project.title && project.title !== project.name) {
+        const folder = document.createElement('small');
+        folder.textContent = project.name;
+        main.append(folder);
+      }
+      const actions = document.createElement('div');
+      actions.className = 'project-item-actions';
+      const downloadButton = document.createElement('button');
+      downloadButton.type = 'button';
+      downloadButton.className = 'project-mini-link';
+      downloadButton.textContent = '下载 TXT';
+      downloadButton.title = '下载全本 TXT';
+      downloadButton.addEventListener('click', () => downloadWithAuth(
+        `/api/projects/${encodeURIComponent(project.name)}/download`,
+        `《${project.title || project.name}》.txt`));
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'project-mini-delete';
+      deleteButton.textContent = '删除';
+      deleteButton.title = `删除《${project.title || project.name}》`;
+      deleteButton.addEventListener('click', () => deleteProject(project.name));
+      actions.append(downloadButton, deleteButton);
+      card.append(main, actions);
+      list.append(card);
+    });
+  }
+
+  async function loadProjectFile(path) {
+    const detail = currentProjectDetail;
+    const content = $('#project-content');
+    const note = $('#project-file-note');
+    if (!detail || !path) {
+      content.textContent = '这个项目没有可查看的文本文件。';
+      note.textContent = '';
+      return;
+    }
+    const seq = ++projectFileSeq;
+    content.textContent = '正在读取…';
+    note.textContent = '';
+    try {
+      const documentData = await apiFetch(
+        `/api/projects/${encodeURIComponent(detail.name)}/file?path=${encodeURIComponent(path)}`);
+      if (seq !== projectFileSeq || !currentProjectDetail || currentProjectDetail.name !== detail.name) return;
+      content.textContent = documentData.text || '（空文件）';
+      content.scrollTop = 0;
+      note.textContent = `文件：${documentData.path} · ${formatSize(documentData.size_bytes)}`
+        + (documentData.truncated ? ' · 文件较大，仅显示前 2 MB' : '');
+    } catch (error) {
+      if (seq !== projectFileSeq) return;
+      content.textContent = '读取失败：' + error.message;
+      note.textContent = '';
+    }
+  }
+
+  async function selectProject(name, preferredFile = '') {
+    selectedProjectName = name;
+    try { localStorage.setItem(PROJECT_STORAGE_KEY, name); } catch (error) { /* ignore */ }
+    renderProjectList();
+    const seq = ++projectViewSeq;
+    projectFileSeq += 1;
+    currentProjectDetail = null;
+    const title = $('#project-viewer-title');
+    const meta = $('#project-viewer-meta');
+    const select = $('#project-file-select');
+    const content = $('#project-content');
+    const note = $('#project-file-note');
+    const copyButton = $('#project-copy-name');
+    const downloadButton = $('#project-download-all');
+    const deleteButton = $('#project-delete');
+    title.textContent = '正在打开项目…';
+    meta.textContent = name;
+    copyButton.disabled = true;
+    deleteButton.disabled = true;
+    downloadButton.hidden = true;
+    select.replaceChildren();
+    select.disabled = true;
+    content.textContent = '正在读取项目…';
+    note.textContent = '';
+    try {
+      const detail = await apiFetch('/api/projects/' + encodeURIComponent(name));
+      if (seq !== projectViewSeq) return;
+      currentProjectDetail = detail;
+      title.textContent = detail.title || detail.name;
+      meta.textContent = `${detail.chapter_count || 0} 章 · ${formatSize(detail.size_bytes)} · ${formatProjectDate(detail.modified_ts)} · ${detail.name}`;
+      copyButton.disabled = false;
+      deleteButton.disabled = false;
+      downloadButton.hidden = !((detail.chapter_count || 0) > 0);
+      const chosen = fillProjectFiles(detail, preferredFile);
+      await loadProjectFile(chosen);
+    } catch (error) {
+      if (seq !== projectViewSeq) return;
+      title.textContent = '项目读取失败';
+      meta.textContent = error.message;
+      content.textContent = '请点击「刷新项目列表」再试一次。';
+      note.textContent = '';
+    }
+  }
+
+  async function loadProjects(preferLatest = false) {
+    if (!cloudOnline || !canUseApi()) return;
+    const seq = ++projectsLoadSeq;
+    const oldFile = (!preferLatest && currentProjectDetail) ? $('#project-file-select').value : '';
+    try {
+      const data = await apiFetch('/api/projects');
+      if (seq !== projectsLoadSeq) return;
+      projects = data.projects || [];
+      const browser = $('#projects-browser');
+      const empty = $('#projects-browser-empty');
+      const grid = $('#projects-browser-grid');
+      browser.hidden = false;
+      if (!projects.length) {
+        selectedProjectName = '';
+        currentProjectDetail = null;
+        projectsLoadSeq += 1;
+        try { localStorage.removeItem(PROJECT_STORAGE_KEY); } catch (error) { /* ignore */ }
+        empty.textContent = '还没有已生成的项目。';
+        empty.hidden = false;
+        grid.hidden = true;
+        $('#project-list').replaceChildren();
+        $('#project-viewer-title').textContent = '还没有项目';
+        $('#project-viewer-meta').textContent = '';
+        $('#project-copy-name').disabled = true;
+        $('#project-delete').disabled = true;
+        $('#project-download-all').hidden = true;
+        $('#project-file-select').replaceChildren();
+        $('#project-file-select').disabled = true;
+        $('#project-content').textContent = '生成一本小说后，会在这里出现。';
+        $('#project-file-note').textContent = '';
+        return;
+      }
+      empty.hidden = true;
+      grid.hidden = false;
+      if (preferLatest) selectedProjectName = projects[0].name;
+      if (!selectedProjectName || !projects.some((project) => project.name === selectedProjectName)) {
+        selectedProjectName = projects[0].name;
+      }
+      renderProjectList();
+      const preferred = (currentProjectDetail && currentProjectDetail.name === selectedProjectName) ? oldFile : '';
+      await selectProject(selectedProjectName, preferred);
+    } catch (error) {
+      if (seq !== projectsLoadSeq) return;
+      projects = [];
+      const browser = $('#projects-browser');
+      const empty = $('#projects-browser-empty');
+      browser.hidden = false;
+      empty.textContent = '读取项目列表失败：' + error.message;
+      empty.hidden = false;
+      $('#projects-browser-grid').hidden = true;
+    }
+  }
+
+  function clearJobView() {
+    stopPolling();
+    activeJobId = '';
+    currentJob = null;
+    currentDocKey = '';
+    lastDocCount = 0;
+    try { localStorage.removeItem(JOB_STORAGE_KEY); } catch (error) { /* ignore */ }
+    setTargetChapters('', 0);
+    const panel = $('#run-panel');
+    if (panel) panel.hidden = true;
+    const placeholder = $('#run-placeholder');
+    if (placeholder) placeholder.hidden = false;
+    updateGenerateButton();
+  }
+
+  async function clearCurrentJob() {
+    if (!activeJobId || !currentJob) return;
+    if (['queued', 'running', 'awaiting'].includes(currentJob.status)) {
+      toast('任务正在生成或等待确认，完成后再清除');
+      return;
+    }
+    const label = currentJob.title ? `《${currentJob.title}》` : (currentJob.project_name || '这个项目');
+    if (!window.confirm(`确定清除 ${label} 的全部已生成内容吗？\n\n将删除该项目的正文、大纲、指纹、参考资料等，无法恢复。`)) return;
+    try {
+      const result = await apiFetch(`/api/jobs/${encodeURIComponent(activeJobId)}/clear`, {
+        method: 'POST',
+        body: { confirm: true }
+      });
+      clearJobView();
+      toast(`已清除生成内容，释放 ${formatSize(result.bytes_freed)}`);
+      await loadProjects(true);
+    } catch (error) {
+      toast('清除失败：' + error.message);
+    }
+  }
+
+  async function clearAllGenerated() {
+    if (!canUseApi()) { toast('请先登录'); return; }
+    if (!cloudOnline) await checkCloud();
+    if (!cloudOnline) {
+      toast('云端服务连接失败');
+      return;
+    }
+    try {
+      const info = await apiFetch('/api/projects');
+      const projects = info.projects || [];
+      if (!projects.length) {
+        toast('没有已生成的小说项目');
+        return;
+      }
+      if (!window.confirm(`确定清除全部 ${projects.length} 个已生成项目（${formatSize(info.total_bytes)}）吗？\n\n会删除所有小说正文、大纲、参考指纹和参考资料，无法恢复。`)) return;
+      const result = await apiFetch('/api/projects/clear', {
+        method: 'POST',
+        body: { confirm: true }
+      });
+      clearJobView();
+      toast(`已清除 ${result.removed} 个项目，释放 ${formatSize(result.bytes_freed)}`);
+      await loadProjects(true);
+    } catch (error) {
+      toast('清除失败：' + error.message);
+    }
+  }
+
+  async function deleteProject(name) {
+    const project = projects.find((item) => item.name === name)
+      || (currentProjectDetail && currentProjectDetail.name === name ? currentProjectDetail : null);
+    if (!project) return;
+    const title = project.title || name;
+    if (!window.confirm(`确定删除《${title}》吗？\n\n会删除这本小说的全部正文、大纲、参考指纹和参考资料，无法恢复。`)) return;
+    try {
+      const result = await apiFetch(`/api/projects/${encodeURIComponent(name)}/delete`, {
+        method: 'POST',
+        body: { confirm: true }
+      });
+      if (currentJob && currentJob.project_name === name) clearJobView();
+      if (selectedProjectName === name) {
+        selectedProjectName = '';
+        currentProjectDetail = null;
+        try { localStorage.removeItem(PROJECT_STORAGE_KEY); } catch (error) { /* ignore */ }
+      }
+      toast(`已删除《${title}》，释放 ${formatSize(result.bytes_freed)}`);
+      await loadProjects(true);
+    } catch (error) {
+      toast('删除失败：' + error.message);
+    }
+  }
+
+  function startPolling(jobId) {
+    stopPolling();
+    const tick = async () => {
+      if (activeJobId !== jobId) return;
+      try {
+        const job = await apiFetch('/api/jobs/' + encodeURIComponent(jobId));
+        if (activeJobId !== jobId) return;
+        currentJob = job;
+        renderJob(job);
+        if (['queued', 'running', 'awaiting'].includes(job.status)) {
+          pollTimer = window.setTimeout(tick, 1000);
+        } else {
+          stopPolling();
+          if (job.status === 'done' || job.status === 'error') loadProjects(true);
+        }
+      } catch (error) {
+        if (!canUseApi()) { stopPolling(); return; } // 登录过期后不再轮询
+        if (activeJobId === jobId) pollTimer = window.setTimeout(tick, 1800);
+      }
+    };
+    tick();
+  }
+
+  function renderJob(job) {
+    const panel = $('#run-panel');
+    if (!panel || !job) return;
+    panel.hidden = false;
+    const placeholder = $('#run-placeholder');
+    if (placeholder) placeholder.hidden = true;
+    const statusText = { queued: '排队中', running: '生成中', awaiting: '等待确认', done: '已完成', error: '生成出错' };
+    $('#run-title').textContent = job.title ? `《${job.title}》` : (job.goal === 'fingerprint' ? '参考小说指纹' : '新作生成');
+    const statusEl = $('#run-status');
+    statusEl.dataset.state = job.status === 'queued' ? 'running' : job.status;
+    $('#run-status-text').textContent = statusText[job.status] || job.status;
+    $('#run-progress-fill').style.width = `${Math.max(0, Math.min(100, job.progress || 0))}%`;
+
+    const stepsEl = $('#run-steps');
+    stepsEl.replaceChildren();
+    (job.steps || []).forEach((step, index) => {
+      const li = document.createElement('li');
+      li.className = 'run-step';
+      li.dataset.status = step.status;
+      const mark = document.createElement('span');
+      mark.className = 'run-step-mark';
+      mark.textContent = step.status === 'done' ? '✓' : step.status === 'error' ? '!' : step.status === 'active' ? '●' : String(index + 1);
+      const body = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = step.label;
+      const small = document.createElement('small');
+      small.textContent = step.detail || '';
+      body.append(strong, small);
+      li.append(mark, body);
+      stepsEl.append(li);
+    });
+    $('#run-log').textContent = (job.logs || []).slice(-6).join('\n');
+
+    const docs = job.documents || [];
+    if (docs.length && (docs.length !== lastDocCount || !docs.some((doc) => doc.key === currentDocKey))) {
+      currentDocKey = docs[docs.length - 1].key;
+      lastDocCount = docs.length;
+    }
+    const tabs = $('#run-tabs');
+    const content = $('#run-content');
+    tabs.replaceChildren();
+    if (docs.length) {
+      tabs.hidden = false;
+      content.hidden = false;
+      docs.forEach((doc) => {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'run-tab' + (doc.key === currentDocKey ? ' is-active' : '');
+        tab.textContent = doc.label;
+        tab.addEventListener('click', () => {
+          currentDocKey = doc.key;
+          renderJob(currentJob || job);
+        });
+        tabs.append(tab);
+      });
+      const activeDoc = docs.find((doc) => doc.key === currentDocKey) || docs[docs.length - 1];
+      content.textContent = activeDoc.text;
+    } else {
+      tabs.hidden = true;
+      content.hidden = true;
+      content.textContent = '';
+    }
+
+    let summary = '';
+    if (job.status === 'done') {
+      const doneMessage = (job.message || '已完成').replace(/[。.!！]+$/, '');
+      summary = (job.title ? `《${job.title}》` : '任务') + ' — ' + doneMessage;
+      summary += ` · 用时 ${Math.round(job.elapsed || 0)} 秒`;
+    } else if (job.status === 'error') {
+      summary = job.error || job.message || '生成失败';
+    } else if (job.status === 'awaiting') {
+      summary = (job.message || '等待确认') + ' 请点击确认后继续。';
+    } else {
+      summary = job.message || '正在生成，请稍候…';
+    }
+    if (job.status === 'error' && targetForJob(job) > 0) autoContinueStopped = true;
+    const target = targetForJob(job);
+    if (target > 0) {
+      summary += ` · 已写 ${job.chapter_count || 0} / 共 ${target} 章`;
+      if (job.status === 'done' && (job.chapter_count || 0) < target && !autoContinueStopped) {
+        summary += '，正在自动续写下一章…';
+      }
+    }
+    $('#run-summary').textContent = summary;
+
+    const actions = $('#run-actions');
+    actions.replaceChildren();
+    const addAction = (text, className, onClick) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = className;
+      b.textContent = text;
+      b.addEventListener('click', onClick);
+      actions.append(b);
+      return b;
+    };
+    if (job.status === 'awaiting') addAction(job.awaiting_label || '确认并继续', 'btn btn-primary', () => jobAction('confirm'));
+    if (job.status === 'done' && job.goal === 'write') addAction('继续写下一章', 'btn btn-quiet', () => jobAction('next-chapter'));
+    if (job.status === 'error') addAction('重新开始', 'btn btn-quiet', () => startGeneration());
+    if (docs.length) {
+      const activeDoc = docs.find((doc) => doc.key === currentDocKey) || docs[docs.length - 1];
+      addAction('下载当前文档', 'btn', () => downloadWithAuth(
+        `/api/jobs/${encodeURIComponent(job.id)}/doc?key=${encodeURIComponent(activeDoc.key)}`,
+        `${activeDoc.label}.md`));
+    }
+    const projectName = job.project_name || '';
+    if (projectName && (job.status === 'done' || job.status === 'error') && (job.chapter_count || 0) > 0) {
+      addAction('下载全本 TXT', 'btn', () => downloadWithAuth(
+        `/api/projects/${encodeURIComponent(projectName)}/download`,
+        `《${job.title || projectName}》.txt`));
+    }
+    if (job.status === 'done' || job.status === 'error') {
+      addAction('清除已生成内容', 'btn btn-danger', () => clearCurrentJob());
+    }
+
+    const filesBox = $('#run-files');
+    const filesBody = $('#run-files-body');
+    filesBody.replaceChildren();
+    filesBox.hidden = !(job.project_name || (job.files || []).length);
+    if (job.project_name) {
+      const line = document.createElement('div');
+      line.className = 'run-file';
+      line.textContent = '项目：' + job.project_name;
+      filesBody.append(line);
+    }
+    (job.files || []).forEach((file) => {
+      const line = document.createElement('div');
+      line.className = 'run-file';
+      line.textContent = '· ' + file;
+      filesBody.append(line);
+    });
+    updateGenerateButton();
+    maybeAutoContinue(job);
+  }
+
+  // 云端后端会自己写完目标章数；保留自动续写作兜底（done 但未达目标时逐章续写）
+  function maybeAutoContinue(job) {
+    if (!job || job.status !== 'done' || job.goal !== 'write') return;
+    const target = targetForJob(job);
+    if (!target || (job.chapter_count || 0) >= target) return;
+    if (autoContinuePending || autoContinueStopped) return;
+    const key = `${job.id}:${job.chapter_count || 0}`;
+    if (lastAutoContinueKey === key) return;
+    lastAutoContinueKey = key;
+    autoContinuePending = true;
+    updateGenerateButton();
+    jobAction('next-chapter', { auto: true }).finally(() => {
+      autoContinuePending = false;
+      updateGenerateButton();
+    });
+  }
+
+  async function startGeneration() {
+    updatePreview();
+    if (sourceType === 'upload') {
+      const error = uploadFileError(selectedUploadFile());
+      if (error) { toast(error); $('#source-upload').focus(); return; }
+    } else if (!sourceRecord().value) {
+      toast(sourceType === 'text' ? '请先粘贴参考小说全文' : '请先填写参考小说网址');
+      const input = sourceType === 'url' ? $('#source-url') : $('#source-text');
+      if (input) input.focus();
+      return;
+    }
+    const goal = checkedValue('goal');
+    const totalChapters = goal === 'write' ? parseTargetChapters(trimValue('length')) : null;
+    if (goal === 'write' && !totalChapters) {
+      toast('请在篇幅里写明总章数，如：约 20 章，每章 3000 字');
+      const lengthInput = $('#length');
+      if (lengthInput) lengthInput.focus();
+      return;
+    }
+    if (!canUseApi()) {
+      toast('请先登录');
+      const emailInput = $('#auth-email');
+      if (emailInput) emailInput.focus();
+      updateBanner();
+      return;
+    }
+    if (!validateModelSettings()) return;
+    if (!cloudOnline) await checkCloud();
+    if (!cloudOnline) {
+      toast('云端服务连接失败，请稍后重试');
+      return;
+    }
+    if (generateBtn) generateBtn.disabled = true;
+    try {
+      let uploadInfo = {};
+      if (sourceType === 'upload') {
+        toast('正在上传参考文件…');
+        uploadInfo = await uploadSourceFile(selectedUploadFile());
+      }
+      const job = await apiFetch('/api/jobs', { method: 'POST', body: collectPayload(uploadInfo) });
+      activeJobId = job.id;
+      currentJob = job;
+      currentDocKey = '';
+      lastDocCount = 0;
+      try { localStorage.setItem(JOB_STORAGE_KEY, job.id); } catch (error) { /* ignore */ }
+      setTargetChapters(job.id, totalChapters || 0);
+      renderJob(job);
+      $('#run-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      startPolling(job.id);
+      toast('已开始生成');
+    } catch (error) {
+      toast('生成失败：' + error.message);
+    } finally {
+      updateGenerateButton();
+    }
+  }
+
+  async function jobAction(action, options = {}) {
+    if (!activeJobId) return;
+    const jobId = activeJobId;
+    if (action === 'next-chapter' && !options.auto) {
+      // 手动续写视为重新接管：解除自动续写的停止标记，后续 done 可继续自动写完
+      autoContinueStopped = false;
+      lastAutoContinueKey = '';
+    }
+    try {
+      // 任务完成时后端已清除 API Key 密文，续写需重新带上模型设置
+      const settings = readSettings();
+      const body = action === 'next-chapter' ? {
+        model: { provider: settings.provider, base_url: settings.base_url,
+                 model: settings.model, api_key: settings.api_key },
+        global_prompt: settings.global_prompt
+      } : {};
+      const result = await apiFetch(`/api/jobs/${encodeURIComponent(jobId)}/${action}`, { method: 'POST', body });
+      if (activeJobId !== jobId) return;
+      if (result && result.job) {
+        currentJob = result.job;
+        renderJob(currentJob);
+      }
+      startPolling(jobId);
+      if (action === 'confirm') toast('已确认，继续生成');
+      if (action === 'next-chapter' && !options.auto) toast('开始写下一章');
+    } catch (error) {
+      if (options.auto) {
+        // 自动续写失败就停下，避免反复重试；手动「继续写下一章」按钮仍在
+        autoContinueStopped = true;
+        if (currentJob && currentJob.id === jobId) renderJob(currentJob);
+        toast('自动续写失败，已停下，可点「继续写下一章」手动继续：' + error.message);
+      } else {
+        toast('操作失败：' + error.message);
+      }
+    }
+  }
+
+  async function restoreSavedJob() {
+    if (!cloudOnline || !canUseApi()) return;
+    let saved = '';
+    try { saved = localStorage.getItem(JOB_STORAGE_KEY) || ''; } catch (error) { /* ignore */ }
+    if (!saved) return;
+    try {
+      const job = await apiFetch('/api/jobs/' + encodeURIComponent(saved));
+      if (targetJobId && targetJobId !== job.id) setTargetChapters('', 0);
+      activeJobId = job.id;
+      currentJob = job;
+      currentDocKey = '';
+      lastDocCount = 0;
+      renderJob(job);
+      if (['queued', 'running', 'awaiting'].includes(job.status)) startPolling(job.id);
+    } catch (error) {
+      try { localStorage.removeItem(JOB_STORAGE_KEY); } catch (err) { /* ignore */ }
+    }
+  }
+
+  async function initCloudFeatures() {
+    await loadRuntimeConfig();
+    restoreSession();
+    updateAuthUI();
+    refreshCloudState();
+    await checkCloud();
+    if (cloudOnline && canUseApi()) loadProjects();
+    restoreTargetChapters();
+    await restoreSavedJob();
+  }
+
+  // Source tabs
+  $$('.source-tab').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      setSource(tab.dataset.source);
+      updatePreview();
+      saveState();
+    });
+  });
+
+  // Requirement chips
+  $$('.req-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const textarea = $('#requirements');
+      const text = chip.dataset.add || '';
+      if (!text) return;
+      if (!textarea.value.includes(text)) {
+        textarea.value = (textarea.value.trim() ? textarea.value.trim() + ' ' : '') + text;
+      }
+      textarea.focus();
+      updatePreview();
+      saveState();
+    });
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    startGeneration();
+  });
+
+  form.addEventListener('input', () => { updatePreview(); saveState(); });
+  form.addEventListener('change', () => { updatePreview(); saveState(); });
+
+  $('#fill-example').addEventListener('click', () => {
+    setSource('url');
+    $('#source-url').value = 'https://example.com/book/123';
+    document.querySelector('input[name="goal"][value="write"]').checked = true;
+    document.querySelector('input[name="similarity"][value="medium"]').checked = true;
+    $('#requirements').value = '保留它的双线结构、章末钩子和冷峻短句文风；把背景改成民国上海，主角是一名女记者，结局要 HE。';
+    $('#length').value = '约 20 章，每章约 3000 字';
+    autoConfirmEl.checked = true;
+    updatePreview();
+    saveState();
+    toast('已填入示例，按需要修改即可');
+  });
+
+  $('#reset-form').addEventListener('click', () => {
+    form.reset();
+    setSource('url');
+    applySettings(loadSettings()); // 模型设置单独保存，不随表单清空
+    const uploadHint = $('#upload-hint');
+    if (uploadHint) uploadHint.textContent = '生成时先上传到云端，再开始拆书仿写。文本稿需章标题独占一行。';
+    try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* ignore */ }
+    updatePreview();
+    refreshCloudState();
+    toast('已清空');
+  });
+
+  $('#clear-all-projects').addEventListener('click', clearAllGenerated);
+
+  $('#refresh-projects').addEventListener('click', async () => {
+    if (!canUseApi()) { toast('请先登录'); return; }
+    if (!cloudOnline) await checkCloud();
+    if (!cloudOnline) {
+      toast('云端服务连接失败');
+      return;
+    }
+    await loadProjects(true);
+    toast('项目列表已刷新');
+  });
+
+  $('#project-file-select').addEventListener('change', (event) => {
+    loadProjectFile(event.target.value);
+  });
+
+  $('#project-copy-name').addEventListener('click', () => {
+    if (!currentProjectDetail) return;
+    copyText(currentProjectDetail.name, '已复制项目名');
+  });
+
+  $('#project-download-all').addEventListener('click', () => {
+    if (!currentProjectDetail) return;
+    downloadWithAuth(
+      `/api/projects/${encodeURIComponent(currentProjectDetail.name)}/download`,
+      `《${currentProjectDetail.title || currentProjectDetail.name}》.txt`);
+  });
+
+  $('#project-delete').addEventListener('click', () => {
+    if (selectedProjectName) deleteProject(selectedProjectName);
+  });
+
+  // 登录 / 注册
+  $('#auth-form').addEventListener('submit', (event) => { event.preventDefault(); login(); });
+  $('#auth-signup').addEventListener('click', signUp);
+  $('#auth-confirm').addEventListener('click', confirmSignUp);
+  $('#auth-resend').addEventListener('click', resendCode);
+  $('#auth-logout').addEventListener('click', logout);
+
+  // 模型设置
+  $('#set-provider').addEventListener('change', (event) => {
+    const preset = PROVIDER_PRESETS[event.target.value];
+    if (preset) {
+      $('#set-base-url').value = preset.base_url;
+      $('#set-model').value = preset.model;
+    }
+    saveSettings();
+    refreshCloudState();
+  });
+  ['set-base-url', 'set-model', 'set-api-key', 'set-global-prompt'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', () => {
+      if (id === 'set-base-url' || id === 'set-model') {
+        const provider = $('#set-provider').value;
+        const preset = PROVIDER_PRESETS[provider];
+        if (preset && (trimValue('set-base-url') !== preset.base_url
+            || trimValue('set-model') !== preset.model)) {
+          $('#set-provider').value = 'custom';
+        }
+      }
+      saveSettings();
+      refreshCloudState();
+    });
+  });
+  $('#toggle-api-key').addEventListener('click', (event) => {
+    const input = $('#set-api-key');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    event.currentTarget.textContent = show ? '隐藏' : '显示';
+  });
+  $('#clear-api-key').addEventListener('click', () => {
+    $('#set-api-key').value = '';
+    saveSettings();
+    refreshCloudState();
+    toast('已清除 API Key');
+  });
+  $('#test-connection').addEventListener('click', testConnection);
+  settingsBox.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA') event.preventDefault();
+  });
+
+  // 文件上传校验提示
+  $('#source-upload').addEventListener('change', (event) => {
+    const file = event.target.files && event.target.files[0];
+    const hint = $('#upload-hint');
+    if (!file) {
+      hint.textContent = '生成时先上传到云端，再开始拆书仿写。文本稿需章标题独占一行。';
+      return;
+    }
+    const error = uploadFileError(file);
+    hint.textContent = error || `已选择 ${file.name}（${formatSize(file.size)}），生成时上传到云端。`;
+    if (error) toast(error);
+  });
+
+  applySettings(loadSettings());
+  restoreState();
+  setSource(sourceType);
+  updateWriteVisibility();
+  updatePreview();
+  initCloudFeatures();
+  const periodicCheck = () => {
+    if (!runtimeConfig.devMode && idToken && !hasValidToken()) {
+      handleSessionExpired();
+      toast('登录已过期，请重新登录');
+      return;
+    }
+    checkCloud();
+  };
+  window.addEventListener('focus', periodicCheck);
+  window.setInterval(() => { if (!document.hidden) periodicCheck(); }, 10000);
+
+})();
+</script>
+</body>
+</html>
